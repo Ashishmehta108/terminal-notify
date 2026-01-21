@@ -2,8 +2,16 @@
 
 $profilePath = $PROFILE.CurrentUserAllHosts
 
-Write-Host "`n=== Terminal Notify Hook Installer ===" -ForegroundColor Cyan
-Write-Host "Profile location: $profilePath`n" -ForegroundColor Gray
+# Header
+Write-Host ""
+Write-Host "  +-----------------------------------------+" -ForegroundColor Cyan
+Write-Host "  |     Terminal Notify Hook Installer      |" -ForegroundColor Cyan
+Write-Host "  +-----------------------------------------+" -ForegroundColor Cyan
+Write-Host ""
+Write-Host "  Profile: " -ForegroundColor DarkGray -NoNewline
+Write-Host "$profilePath" -ForegroundColor White
+Write-Host ""
+
 $hookCode = @'
 
 # ============================================
@@ -76,42 +84,66 @@ function pnpm {
     }
 }
 
-Write-Host "Terminal Notify loaded" -ForegroundColor Green
+Write-Host "[Terminal Notify] " -ForegroundColor Cyan -NoNewline
+Write-Host "Hook loaded" -ForegroundColor Green
 
 '@
 
 
 # Check if profile exists
 if (!(Test-Path $profilePath)) {
-    Write-Host "Creating new PowerShell profile..." -ForegroundColor Yellow
+    Write-Host "  [*] Creating new PowerShell profile..." -ForegroundColor Yellow
     New-Item -Path $profilePath -ItemType File -Force | Out-Null
-    Write-Host "✅ Profile created at: $profilePath" -ForegroundColor Green
+    Write-Host "  [+] Profile created" -ForegroundColor Green
+    Write-Host ""
 }
 
 # Check if hook already exists
 $profileContent = Get-Content $profilePath -Raw -ErrorAction SilentlyContinue
 
 if ($profileContent -like "*Terminal Notify Hook*") {
-    Write-Host "⚠️  Terminal Notify hook already installed!" -ForegroundColor Yellow
-    $response = Read-Host "Do you want to reinstall it? (y/N)"
+    Write-Host "  [!] Terminal Notify hook is already installed" -ForegroundColor Yellow
+    Write-Host ""
+    $response = Read-Host "      Reinstall? (y/N)"
     
     if ($response -ne 'y' -and $response -ne 'Y') {
-        Write-Host "Installation cancelled." -ForegroundColor Gray
+        Write-Host ""
+        Write-Host "  [x] Installation cancelled" -ForegroundColor DarkGray
+        Write-Host ""
         exit
     }
     
     # Remove old hook
-    Write-Host "Removing old hook..." -ForegroundColor Yellow
-    $profileContent = $profileContent -replace '(?s)# ============================================\s*# Terminal Notify Hook.*?Write-Host "✅ Terminal Notify loaded" -ForegroundColor Green\s*', ''
+    Write-Host ""
+    Write-Host "  [-] Removing existing hook..." -ForegroundColor Yellow
+    $profileContent = $profileContent -replace '(?s)# ============================================\s*# Terminal Notify Hook.*?Write-Host "\[Terminal Notify\] " -ForegroundColor Cyan -NoNewline\s*Write-Host "Hook loaded" -ForegroundColor Green\s*', ''
     Set-Content -Path $profilePath -Value $profileContent.TrimEnd()
 }
 
 # Add hook to profile
-Write-Host "`nInstalling hook..." -ForegroundColor Cyan
+Write-Host "  [*] Installing hook..." -ForegroundColor Cyan
 Add-Content -Path $profilePath -Value "`n$hookCode"
 
-Write-Host "`n✅ Terminal Notify hook installed successfully!" -ForegroundColor Green
-Write-Host "`nNext steps:" -ForegroundColor Cyan
-Write-Host "  1. Restart your terminal OR run: . `$PROFILE" -ForegroundColor White
-Write-Host "  2. Test with: npm install (in any project directory)" -ForegroundColor White
-Write-Host "`nTo uninstall, edit: $profilePath" -ForegroundColor Gray
+Write-Host ""
+Write-Host "  +-----------------------------------------+" -ForegroundColor Green
+Write-Host "  |        Installation Complete            |" -ForegroundColor Green
+Write-Host "  +-----------------------------------------+" -ForegroundColor Green
+Write-Host ""
+Write-Host "  Next Steps:" -ForegroundColor White
+Write-Host "  -------------------------------------------" -ForegroundColor DarkGray
+Write-Host "  1. Restart your terminal" -ForegroundColor Gray
+Write-Host "     " -NoNewline
+Write-Host "OR run: " -ForegroundColor DarkGray -NoNewline
+Write-Host ". `$PROFILE" -ForegroundColor Cyan
+Write-Host ""
+Write-Host "  2. Test with any install command:" -ForegroundColor Gray
+Write-Host "     " -NoNewline
+Write-Host "npm install" -ForegroundColor Cyan -NoNewline
+Write-Host " | " -ForegroundColor DarkGray -NoNewline
+Write-Host "yarn install" -ForegroundColor Cyan -NoNewline
+Write-Host " | " -ForegroundColor DarkGray -NoNewline
+Write-Host "pnpm install" -ForegroundColor Cyan
+Write-Host ""
+Write-Host "  To uninstall: " -ForegroundColor DarkGray -NoNewline
+Write-Host ".\hooks\uninstall.ps1" -ForegroundColor Gray
+Write-Host ""
