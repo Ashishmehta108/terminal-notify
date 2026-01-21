@@ -1,0 +1,24 @@
+{
+  "name": "terminal-notify",
+  "version": "1.0.0",
+  "description": "Windows Terminal MP3 notification player",
+  "main": "playSound.js",
+  "bin": {
+    "terminal-notify": "./playSound.js"
+  },
+  "scripts": {
+    "test": "node playSound.js"
+  },
+  "keywords": [
+    "windows",
+    "terminal",
+    "notification",
+    "mp3",
+    "sound"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "bcrypt": "^6.0.0"
+  }
+}
